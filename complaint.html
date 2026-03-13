@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passenger Portal - Smart Bus System</title>
+    <style>
+        :root { --primary-color: #2563eb; --bg-color: #f1f5f9; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { background: #ffffff; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { color: #1e3a8a; text-align: center; margin-top: 0; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; color: #4b5563; font-size: 14px; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; box-sizing: border-box; font-size: 15px; }
+        .submit-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 16px; }
+        .submit-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+        .history-section { width: 100%; max-width: 400px; margin-top: 30px; }
+        .history-item { background: white; padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 5px solid var(--primary-color); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .status-badge { background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>🚌 Report an Issue</h2>
+        <div class="form-group">
+            <label>Bus Registration Number</label>
+            <input type="text" id="busNo" placeholder="e.g. TN-01-DL-1234">
+        </div>
+        <div class="form-group">
+            <label>Issue Category</label>
+            <select id="category">
+                <option value="Overcrowding">Overcrowding</option>
+                <option value="Skipped Bus">Skipped Bus</option>
+                <option value="Cleanliness">Cleanliness</option>
+                <option value="Rude Staff">Rude Staff</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <textarea id="description" rows="3" placeholder="Provide details about the incident..."></textarea>
+        </div>
+        <button class="submit-btn" onclick="processComplaint()">Submit Complaint</button>
+    </div>
+
+    <div class="history-section">
+        <h4 style="color: #64748b;">Your Recent Submissions</h4>
+        <div id="userLog"></div>
+    </div>
+
+    <script>
+        window.onload = displayHistory;
+
+        function processComplaint() {
+            const bus = document.getElementById('busNo').value;
+            const cat = document.getElementById('category').value;
+            const msg = document.getElementById('description').value;
+            const timeStamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (!bus || !msg) {
+                alert("Please fill in all required fields.");
+                return;
+            }
+
+            // Success notification sound
+            new Audio('https://www.soundjay.com/buttons/sounds/button-4.mp3').play();
+
+            let log = JSON.parse(localStorage.getItem('busSystemData')) || [];
+            log.push({ bus, cat, msg, timeStamp, date: new Date().toLocaleDateString() });
+            localStorage.setItem('busSystemData', JSON.stringify(log));
+
+            alert("Complaint registered successfully.");
+            document.getElementById('busNo').value = "";
+            document.getElementById('description').value = "";
+            displayHistory();
+        }
+
+        function displayHistory() {
+            const data = JSON.parse(localStorage.getItem('busSystemData')) || [];
+            const logDiv = document.getElementById('userLog');
+            logDiv.innerHTML = "";
+
+            data.slice(-3).reverse().forEach(item => {
+                logDiv.innerHTML += `
+                    <div class="history-item">
+                        <div>
+                            <strong style="display:block; color:#1e3a8a;">${item.bus}</strong>
+                            <small style="color:#64748b;">${item.cat} | ${item.timeStamp}</small>
+                        </div>
+                        <span class="status-badge">SUBMITTED</span>
+                    </div>`;
+            });
+        }
+    </script>
+</body>
+</html>

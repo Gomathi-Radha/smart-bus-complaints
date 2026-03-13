@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Bus System</title>
+    <style>
+        :root { --admin-primary: #1e40af; --accent-success: #16a34a; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; margin: 0; padding: 30px; }
+        .dashboard-container { max-width: 1000px; margin: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 20px 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { text-align: left; padding: 15px; color: #64748b; font-size: 13px; text-transform: uppercase; }
+        tr.record-row { background: #fff; transition: 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        tr.record-row:hover { transform: translateY(-2px); box-shadow: 0 8px 15px rgba(0,0,0,0.05); }
+        td { padding: 20px; color: #1e293b; border: none; }
+        td:first-child { border-radius: 12px 0 0 12px; font-weight: bold; color: var(--admin-primary); }
+        td:last-child { border-radius: 0 12px 12px 0; }
+        .action-btn { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-details { background: #eff6ff; color: var(--admin-primary); margin-right: 8px; }
+        .btn-call { background: #dcfce7; color: var(--accent-success); }
+        #detailsModal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px); align-items:center; justify-content:center; z-index: 100; }
+        .modal-content { background:#fff; padding:30px; border-radius:20px; width:400px; }
+        .call-link-large { display: block; width: 100%; text-align: center; padding: 15px; background: var(--accent-success); color: #fff; border-radius: 10px; text-decoration: none; font-weight: bold; margin-top: 20px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <div class="header">
+            <h2 style="margin:0;">🚌 Admin Control Panel</h2>
+            <div id="clock" style="color: #64748b; font-weight: 600;"></div>
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>Bus ID</th><th>Category</th><th>Time</th><th>Action</th></tr>
+            </thead>
+            <tbody id="tableContent"></tbody>
+        </table>
+    </div>
+
+    <div id="detailsModal">
+        <div class="modal-content">
+            <h3 id="modalBus" style="color:var(--admin-primary); margin-top:0;"></h3>
+            <p id="modalMsg" style="background:#f8fafc; padding:15px; border-radius:10px; color:#475569; min-height: 50px;"></p>
+            <a href="tel:+917904713485" class="call-link-large">📞 Contact Conductor</a>
+            <button onclick="document.getElementById('detailsModal').style.display='none'" style="width:100%; padding:12px; background:none; border:none; color:#94a3b8; cursor:pointer; font-weight:600; margin-top:10px;">Dismiss</button>
+        </div>
+    </div>
+
+    <script>
+        setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleString(); }, 1000);
+        window.onload = refreshDashboard;
+
+        function refreshDashboard() {
+            const logs = JSON.parse(localStorage.getItem('busSystemData')) || [];
+            const container = document.getElementById('tableContent');
+            container.innerHTML = "";
+
+            logs.slice().reverse().forEach((data, index) => {
+                const originalIndex = logs.length - 1 - index;
+                container.innerHTML += `
+                    <tr class="record-row">
+                        <td>${data.bus}</td>
+                        <td>${data.cat}</td>
+                        <td>${data.timeStamp}</td>
+                        <td>
+                            <button class="action-btn btn-details" onclick="viewDetails(${originalIndex})">View</button>
+                            <a href="tel:+917904713485" class="action-btn btn-call">Call</a>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function viewDetails(idx) {
+            new Audio('https://www.soundjay.com/buttons/sounds/button-3.mp3').play();
+            const logs = JSON.parse(localStorage.getItem('busSystemData'));
+            const entry = logs[idx];
+            document.getElementById('modalBus').innerText = entry.bus + " [" + entry.cat + "]";
+            document.getElementById('modalMsg').innerText = entry.msg;
+            document.getElementById('detailsModal').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

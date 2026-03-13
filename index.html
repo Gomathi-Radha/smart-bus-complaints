@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bus - Passenger Login</title>
+    <style>
+        body { background: #f0f4f8; font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .login-card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 380px; text-align: center; }
+        h2 { color: #1e40af; margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; color: #374151; }
+        input { width: 100%; padding: 12px; border: 1.5px solid #d1d5db; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .captcha-container { display: flex; align-items: center; gap: 10px; margin: 15px 0; background: #f9fafb; padding: 10px; border-radius: 8px; border: 1px dashed #9ca3af; }
+        #captchaBox { font-family: 'Courier New', monospace; font-size: 24px; font-weight: bold; letter-spacing: 5px; color: #1e40af; user-select: none; background: #e5e7eb; padding: 5px 15px; border-radius: 4px; }
+        .refresh-btn { background: none; border: none; cursor: pointer; font-size: 20px; color: #6b7280; }
+        .login-btn { width: 100%; padding: 14px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .login-btn:hover { background: #1e40af; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+    </style>
+</head>
+<body onload="generateCaptcha()">
+    <div class="login-card">
+        <h2>🚌 Passenger Login</h2>
+        <div class="input-group">
+            <label>Phone Number</label>
+            <input type="tel" id="phone" placeholder="Enter 10 digit number" maxlength="10">
+        </div>
+        
+        <div class="input-group">
+            <label>Security Verification</label>
+            <div class="captcha-container">
+                <span id="captchaBox">XXXX</span>
+                <button type="button" class="refresh-btn" onclick="generateCaptcha()">🔄</button>
+            </div>
+            <input type="text" id="captchaInput" placeholder="Type the code above">
+        </div>
+
+        <button class="login-btn" onclick="validateLogin()">Verify & Login</button>
+    </div>
+
+    <script>
+        let currentCaptcha = "";
+
+        function generateCaptcha() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Removed confusing chars like 0, O, I, 1
+            currentCaptcha = "";
+            for (let i = 0; i < 4; i++) {
+                currentCaptcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('captchaBox').innerText = currentCaptcha;
+        }
+
+        function validateLogin() {
+            const phone = document.getElementById('phone').value;
+            const input = document.getElementById('captchaInput').value.toUpperCase();
+
+            if (phone.length !== 10) {
+                alert("Macha, correct 10-digit phone number podu!");
+                return;
+            }
+
+            if (input === currentCaptcha) {
+                localStorage.setItem('passengerPhone', phone);
+                window.location.href = 'complaint.html'; // Goes to your main page
+            } else {
+                alert("Captcha thappu macha! Refresh panni thirumba try pannu.");
+                generateCaptcha();
+                document.getElementById('captchaInput').value = "";
+            }
+        }
+    </script>
+</body>
+</html>
