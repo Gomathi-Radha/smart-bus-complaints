@@ -5,82 +5,103 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - Smart Bus System</title>
     <style>
-        :root { --admin-primary: #1e40af; --accent-success: #16a34a; }
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; margin: 0; padding: 30px; }
-        .dashboard-container { max-width: 1000px; margin: auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 20px 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; }
-        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
-        th { text-align: left; padding: 15px; color: #64748b; font-size: 13px; text-transform: uppercase; }
-        tr.record-row { background: #fff; transition: 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
-        tr.record-row:hover { transform: translateY(-2px); box-shadow: 0 8px 15px rgba(0,0,0,0.05); }
-        td { padding: 20px; color: #1e293b; border: none; }
-        td:first-child { border-radius: 12px 0 0 12px; font-weight: bold; color: var(--admin-primary); }
-        td:last-child { border-radius: 0 12px 12px 0; }
-        .action-btn { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
-        .btn-details { background: #eff6ff; color: var(--admin-primary); margin-right: 8px; }
-        .btn-call { background: #dcfce7; color: var(--accent-success); }
-        #detailsModal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px); align-items:center; justify-content:center; z-index: 100; }
-        .modal-content { background:#fff; padding:30px; border-radius:20px; width:400px; }
-        .call-link-large { display: block; width: 100%; text-align: center; padding: 15px; background: var(--accent-success); color: #fff; border-radius: 10px; text-decoration: none; font-weight: bold; margin-top: 20px; box-sizing: border-box; }
+        :root { --primary: #2563eb; --bg: #f8fafc; --success: #22c55e; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f1f5f9; padding-bottom: 20px; margin-bottom: 20px; }
+        h2 { color: #1e293b; margin: 0; font-size: 24px; }
+        .refresh-btn { background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-weight: 500; transition: 0.3s; }
+        .refresh-btn:hover { background: #1d4ed8; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #f8fafc; color: #64748b; font-weight: 600; text-align: left; padding: 15px; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+        .bus-badge { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 4px; font-weight: bold; font-size: 13px; }
+        .call-btn { 
+            background: var(--success); color: white; padding: 8px 16px; border-radius: 6px; 
+            text-decoration: none; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .call-btn:hover { background: #16a34a; transform: translateY(-1px); }
+        .no-data { text-align: center; padding: 60px; color: #94a3b8; font-style: italic; }
+        .status-pill { background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
     </style>
 </head>
 <body>
 
-    <div class="dashboard-container">
-        <div class="header">
-            <h2 style="margin:0;">🚌 Admin Control Panel</h2>
-            <div id="clock" style="color: #64748b; font-weight: 600;"></div>
-        </div>
-
-        <table>
-            <thead>
-                <tr><th>Bus ID</th><th>Category</th><th>Time</th><th>Action</th></tr>
-            </thead>
-            <tbody id="tableContent"></tbody>
-        </table>
+<div class="container">
+    <div class="header">
+        <h2>🚌 Emergency Response Dashboard</h2>
+        <button class="refresh-btn" onclick="window.location.reload()">Sync Dashboard</button>
     </div>
-
-    <div id="detailsModal">
-        <div class="modal-content">
-            <h3 id="modalBus" style="color:var(--admin-primary); margin-top:0;"></h3>
-            <p id="modalMsg" style="background:#f8fafc; padding:15px; border-radius:10px; color:#475569; min-height: 50px;"></p>
-            <a href="tel:+917904713485" class="call-link-large">📞 Contact Conductor</a>
-            <button onclick="document.getElementById('detailsModal').style.display='none'" style="width:100%; padding:12px; background:none; border:none; color:#94a3b8; cursor:pointer; font-weight:600; margin-top:10px;">Dismiss</button>
-        </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Bus Registration</th>
+                <th>Issue Category</th>
+                <th>Incident Details</th>
+                <th>Time Reported</th>
+                <th>Emergency Action</th>
+            </tr>
+        </thead>
+        <tbody id="complaintTable">
+            </tbody>
+    </table>
+    <div id="noData" class="no-data" style="display:none;">
+        <p>No active complaints in the system.</p>
     </div>
+</div>
 
-    <script>
-        setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleString(); }, 1000);
-        window.onload = refreshDashboard;
+<script>
+    // Database of Bus Numbers and their respective Driver/Supervisor Contacts
+    const busContacts = {
+        "TN-01-DL-1234": "8608233205", 
+        "TN-01-DL-5678": "7305434328",
+        "TN-01-DL-9999": "8148273347"
+    };
 
-        function refreshDashboard() {
-            const logs = JSON.parse(localStorage.getItem('busSystemData')) || [];
-            const container = document.getElementById('tableContent');
-            container.innerHTML = "";
+    const defaultHelpline = "911"; // Emergency fallback
 
-            logs.slice().reverse().forEach((data, index) => {
-                const originalIndex = logs.length - 1 - index;
-                container.innerHTML += `
-                    <tr class="record-row">
-                        <td>${data.bus}</td>
-                        <td>${data.cat}</td>
-                        <td>${data.timeStamp}</td>
-                        <td>
-                            <button class="action-btn btn-details" onclick="viewDetails(${originalIndex})">View</button>
-                            <a href="tel:+917904713485" class="action-btn btn-call">Call</a>
-                        </td>
-                    </tr>`;
-            });
+    function renderDashboard() {
+        const tableBody = document.getElementById('complaintTable');
+        const noData = document.getElementById('noData');
+        const complaints = JSON.parse(localStorage.getItem('bus_complaints')) || [];
+
+        if (complaints.length === 0) {
+            tableBody.innerHTML = '';
+            noData.style.display = 'block';
+            return;
         }
 
-        function viewDetails(idx) {
-            new Audio('https://www.soundjay.com/buttons/sounds/button-3.mp3').play();
-            const logs = JSON.parse(localStorage.getItem('busSystemData'));
-            const entry = logs[idx];
-            document.getElementById('modalBus').innerText = entry.bus + " [" + entry.cat + "]";
-            document.getElementById('modalMsg').innerText = entry.msg;
-            document.getElementById('detailsModal').style.display = 'flex';
-        }
-    </script>
+        noData.style.display = 'none';
+        tableBody.innerHTML = '';
+
+        complaints.reverse().forEach(item => {
+            // Match phone number based on Bus ID
+            const contactNumber = busContacts[item.busNumber] || defaultHelpline;
+
+            const row = `
+                <tr>
+                    <td><span class="bus-badge">${item.busNumber}</span></td>
+                    <td><span class="status-pill">${item.category}</span></td>
+                    <td>${item.description}</td>
+                    <td>${item.timestamp}</td>
+                    <td>
+                        <a href="tel:${contactNumber}" class="call-btn">
+                            📞 Contact Driver
+                        </a>
+                    </td>
+                </tr>
+            `;
+            tableBody.innerHTML += row;
+        });
+    }
+
+    // Initial load
+    renderDashboard();
+
+    // Auto-refresh every 30 seconds for real-time feel
+    setInterval(renderDashboard, 30000);
+</script>
+
 </body>
 </html>
