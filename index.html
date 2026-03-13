@@ -63,11 +63,12 @@
                 localStorage.setItem('passengerPhone', phone);
                 window.location.href = 'complaint.html'; // Goes to your main page
             } else {
-                alert("Captcha thappu macha! Refresh panni thirumba try pannu.");
+                alert("Invalid Captcha! Please try again.");
                 generateCaptcha();
                 document.getElementById('captchaInput').value = "";
             }
         }
     </script>
 </body>
+
 </html>
