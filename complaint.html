@@ -5,92 +5,79 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Passenger Portal - Smart Bus System</title>
     <style>
-        :root { --primary-color: #2563eb; --bg-color: #f1f5f9; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        .container { background: #ffffff; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-        h2 { color: #1e3a8a; text-align: center; margin-top: 0; }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: 600; color: #4b5563; font-size: 14px; }
-        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; box-sizing: border-box; font-size: 15px; }
-        .submit-btn { width: 100%; padding: 15px; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 16px; }
-        .submit-btn:hover { opacity: 0.9; transform: translateY(-2px); }
-        .history-section { width: 100%; max-width: 400px; margin-top: 30px; }
-        .history-item { background: white; padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 5px solid var(--primary-color); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .status-badge { background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+        :root { --primary: #2563eb; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+        h2 { text-align: center; color: #1e293b; margin-bottom: 25px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #64748b; }
+        input, select, textarea { width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; }
+        button:hover { background: #1d4ed8; }
+        .captcha { background: #f1f5f9; padding: 10px; text-align: center; font-weight: bold; margin-bottom: 10px; letter-spacing: 5px; border-radius: 5px; user-select: none; }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h2>🚌 Report an Issue</h2>
-        <div class="form-group">
-            <label>Bus Registration Number</label>
-            <input type="text" id="busNo" placeholder="e.g. TN-01-DL-1234">
-        </div>
-        <div class="form-group">
-            <label>Issue Category</label>
-            <select id="category">
-                <option value="Overcrowding">Overcrowding</option>
-                <option value="Skipped Bus">Skipped Bus</option>
-                <option value="Cleanliness">Cleanliness</option>
-                <option value="Rude Staff">Rude Staff</option>
-            </select>
-        </div>
-        <div class="form-group">
-            <label>Description</label>
-            <textarea id="description" rows="3" placeholder="Provide details about the incident..."></textarea>
-        </div>
-        <button class="submit-btn" onclick="processComplaint()">Submit Complaint</button>
-    </div>
+<div class="card">
+    <h2>🚌 Report an Issue</h2>
+    <form id="complaintForm">
+        <label>Bus Registration Number</label>
+        <input type="text" id="busNumber" placeholder="e.g. TN-01-DL-1234" required>
 
-    <div class="history-section">
-        <h4 style="color: #64748b;">Your Recent Submissions</h4>
-        <div id="userLog"></div>
-    </div>
+        <label>Issue Category</label>
+        <select id="category">
+            <option value="Rude Staff">Rude Staff</option>
+            <option value="Over Speeding">Over Speeding</option>
+            <option value="Overcrowding">Overcrowding</option>
+            <option value="Delay in Service">Delay in Service</option>
+        </select>
 
-    <script>
-        window.onload = displayHistory;
+        <label>Description</label>
+        <textarea id="description" rows="3" placeholder="Provide details..." required></textarea>
 
-        function processComplaint() {
-            const bus = document.getElementById('busNo').value;
-            const cat = document.getElementById('category').value;
-            const msg = document.getElementById('description').value;
-            const timeStamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        <label>Security Verification</label>
+        <div id="captchaBox" class="captcha"></div>
+        <input type="text" id="captchaInput" placeholder="Enter the code above" required>
 
-            if (!bus || !msg) {
-                alert("Please fill in all required fields.");
-                return;
-            }
+        <button type="submit">Submit Complaint</button>
+    </form>
+</div>
 
-            // Success notification sound
-            new Audio('https://www.soundjay.com/buttons/sounds/button-4.mp3').play();
+<script>
+    // Generate simple Captcha
+    let captchaCode = Math.random().toString(36).substring(2, 7).toUpperCase();
+    document.getElementById('captchaBox').innerText = captchaCode;
 
-            let log = JSON.parse(localStorage.getItem('busSystemData')) || [];
-            log.push({ bus, cat, msg, timeStamp, date: new Date().toLocaleDateString() });
-            localStorage.setItem('busSystemData', JSON.stringify(log));
+    document.getElementById('complaintForm').addEventListener('submit', function(e) {
+        e.preventDefault();
 
-            alert("Complaint registered successfully.");
-            document.getElementById('busNo').value = "";
-            document.getElementById('description').value = "";
-            displayHistory();
+        // Captcha Validation
+        const userCaptcha = document.getElementById('captchaInput').value.trim().toUpperCase();
+        if (userCaptcha !== captchaCode) {
+            alert("Invalid Captcha! Please try again.");
+            return;
         }
 
-        function displayHistory() {
-            const data = JSON.parse(localStorage.getItem('busSystemData')) || [];
-            const logDiv = document.getElementById('userLog');
-            logDiv.innerHTML = "";
+        const newComplaint = {
+            busNumber: document.getElementById('busNumber').value.trim(),
+            category: document.getElementById('category').value,
+            description: document.getElementById('description').value.trim(),
+            timestamp: new Date().toLocaleString()
+        };
 
-            data.slice(-3).reverse().forEach(item => {
-                logDiv.innerHTML += `
-                    <div class="history-item">
-                        <div>
-                            <strong style="display:block; color:#1e3a8a;">${item.bus}</strong>
-                            <small style="color:#64748b;">${item.cat} | ${item.timeStamp}</small>
-                        </div>
-                        <span class="status-badge">SUBMITTED</span>
-                    </div>`;
-            });
-        }
-    </script>
+        // SAVE DATA TO LOCAL STORAGE (The Key must be 'bus_complaints')
+        let complaints = JSON.parse(localStorage.getItem('bus_complaints')) || [];
+        complaints.push(newComplaint);
+        localStorage.setItem('bus_complaints', JSON.stringify(complaints));
+
+        alert("Complaint Submitted Successfully!");
+        this.reset();
+        
+        // Refresh Captcha
+        captchaCode = Math.random().toString(36).substring(2, 7).toUpperCase();
+        document.getElementById('captchaBox').innerText = captchaCode;
+    });
+</script>
+
 </body>
 </html>
